@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voz para Papás</string>
+    <string name="accessibility_service_label">Voz para Papás - control por voz</string>
+    <string name="accessibility_service_description">Permite ejecutar acciones del teléfono con la voz: volver atrás, ir al inicio, abrir notificaciones y multitarea. No lee el contenido de la pantalla.</string>
+</resources>
