@@ -34,6 +34,10 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
     private lateinit var logText: TextView
     private lateinit var micButton: Button
     private lateinit var continuousCheck: CheckBox
+    private lateinit var overlayCheck: CheckBox
+    private lateinit var floating: FloatingAvatar
+    private var floatingEnabled = false
+    private var pendingFloating = false
     private lateinit var speech: SpeechRecognizer
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
@@ -45,6 +49,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         buildUi()
 
         router = CommandRouter(this)
+        floating = FloatingAvatar(this)
         speech = SpeechRecognizer.createSpeechRecognizer(this)
         speech.setRecognitionListener(this)
         tts = TextToSpeech(this, this)
@@ -68,6 +73,19 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         continuousCheck.setOnCheckedChangeListener { _, checked ->
             continuous = checked
             if (checked) startListening()
+        }
+        overlayCheck.setOnCheckedChangeListener { _, checked ->
+            if (checked) {
+                if (floating.hasPermission()) {
+                    floatingEnabled = true
+                } else {
+                    pendingFloating = true
+                    floating.requestPermission()
+                }
+            } else {
+                floatingEnabled = false
+                floating.hide()
+            }
         }
 
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -111,7 +129,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         avatarView = ImageView(this).apply {
             setImageResource(R.drawable.avatar_idle)
             adjustmentViewBounds = true
-            layoutParams = LinearLayout.LayoutParams(dp(140), dp(140)).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(120), dp(150)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
             }
@@ -132,6 +150,11 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
             textSize = 16f
             gravity = Gravity.CENTER
         }
+        overlayCheck = CheckBox(this).apply {
+            text = "Aparecer sobre otras apps"
+            textSize = 16f
+            gravity = Gravity.CENTER
+        }
         logText = TextView(this).apply {
             textSize = 15f
             setTextColor(0xFF444444.toInt())
@@ -148,6 +171,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         root.addView(statusText)
         root.addView(micButton)
         root.addView(continuousCheck)
+        root.addView(overlayCheck)
         root.addView(scroll)
         setContentView(root)
     }
@@ -162,6 +186,11 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         avatarView.animate().scaleX(1.12f).scaleY(1.12f).setDuration(150).withEndAction {
             avatarView.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
         }.start()
+        if (state == AVATAR_IDLE) {
+            floating.hide()
+        } else if (floatingEnabled) {
+            floating.show(res)
+        }
     }
 
     private fun startListening() {
@@ -258,7 +287,21 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
     }
     override fun onEvent(eventType: Int, params: Bundle?) {}
 
+    override fun onResume() {
+        super.onResume()
+        if (pendingFloating) {
+            pendingFloating = false
+            if (floating.hasPermission()) {
+                floatingEnabled = true
+            } else {
+                floatingEnabled = false
+                overlayCheck.isChecked = false
+            }
+        }
+    }
+
     override fun onDestroy() {
+        floating.hide()
         speech.destroy()
         tts.shutdown()
         super.onDestroy()
