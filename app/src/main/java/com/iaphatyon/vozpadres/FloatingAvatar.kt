@@ -101,6 +101,10 @@ class FloatingAvatar(private val activity: Activity) {
             }.start()
     }
 
+    fun update(res: Int) {
+        avatar?.setImageResource(res)
+    }
+
     fun hide() {
         val frame = container ?: return
         val iv = avatar ?: return

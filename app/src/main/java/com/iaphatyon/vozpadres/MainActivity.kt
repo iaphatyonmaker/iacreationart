@@ -27,6 +27,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         private const val AVATAR_IDLE = 0
         private const val AVATAR_LISTENING = 1
         private const val AVATAR_TALKING = 2
+        private const val GESTURE_WAVE = -1
     }
 
     private lateinit var avatarView: ImageView
@@ -39,6 +40,9 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
     private var floatingEnabled = false
     private var pendingFloating = false
     private var isTalking = false
+    private var currentStateRes = R.drawable.avatar_idle
+    private var pendingEmotion = 0
+    private var greeted = false
     private lateinit var speech: SpeechRecognizer
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
@@ -61,12 +65,18 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
             }
             override fun onDone(utteranceId: String?) {
                 isTalking = false
-                runOnUiThread { setAvatar(AVATAR_IDLE) }
+                runOnUiThread {
+                    setAvatar(AVATAR_IDLE)
+                    showPendingEmotion()
+                }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
                 isTalking = false
-                runOnUiThread { setAvatar(AVATAR_IDLE) }
+                runOnUiThread {
+                    setAvatar(AVATAR_IDLE)
+                    showPendingEmotion()
+                }
             }
         })
 
@@ -104,6 +114,11 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         if (status == TextToSpeech.SUCCESS) {
             tts.language = Locale("es")
             ttsReady = true
+            if (!greeted) {
+                greeted = true
+                pendingEmotion = GESTURE_WAVE
+                respond("¡Hola! Soy tu asistente. Di ayuda para ver lo que sé hacer.")
+            }
         }
     }
 
@@ -186,6 +201,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
             AVATAR_TALKING -> R.drawable.avatar_talking
             else -> R.drawable.avatar_idle
         }
+        currentStateRes = res
         avatarView.setImageResource(res)
         avatarView.animate().scaleX(1.12f).scaleY(1.12f).setDuration(150).withEndAction {
             avatarView.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
@@ -223,23 +239,109 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
 
     private fun handleResult(spoken: String) {
         log("🗣 ${spoken}")
+        if (tryEmotionCommand(spoken)) return
         val handled = router.execute(spoken, object : CommandRouter.Speaker {
             override fun speak(text: String) {
                 respond(text)
             }
         })
-        if (!handled) respond("No entendí. Di ayuda para ver los comandos.")
+        if (!handled) {
+            pendingEmotion = R.drawable.avatar_triste
+            respond("No entendí. Di ayuda para ver los comandos.")
+        }
+    }
+
+    private fun tryEmotionCommand(spokenRaw: String): Boolean {
+        val t = spokenRaw.lowercase()
+            .replace(Regex("[áàä]"), "a")
+            .replace(Regex("[éèë]"), "e")
+            .replace(Regex("[íìï]"), "i")
+            .replace(Regex("[óòö]"), "o")
+            .replace(Regex("[úùü]"), "u")
+            .trim()
+        if (Regex("\\b(hola|buenas|saluda|saludame)\\b").containsMatchIn(t)) {
+            pendingEmotion = GESTURE_WAVE
+            respond("¡Hola! ¿En qué te ayudo?")
+            return true
+        }
+        val map = linkedMapOf<Regex, Pair<Int, String>>(
+            Regex("\\b(rie|risa|carcajada|hazme reir)\\b") to
+                (R.drawable.avatar_risa to "¡Jajaja! Qué gracioso."),
+            Regex("\\b(feliz|contenta|alegre|ponte feliz)\\b") to
+                (R.drawable.avatar_feliz to "¡Estoy muy feliz!"),
+            Regex("\\b(triste|ponte triste)\\b") to
+                (R.drawable.avatar_triste to "Ay... me puse triste."),
+            Regex("\\b(enojada|enojate|furiosa|ponte enojada)\\b") to
+                (R.drawable.avatar_enojo to "¡Grrr! Ahora estoy enojada."),
+            Regex("\\b(asustada|asustate|miedo|ponte asustada)\\b") to
+                (R.drawable.avatar_susto to "¡Ay! Me asustaste."),
+            Regex("\\b(sorprendida|sorprendete|ponte sorprendida)\\b") to
+                (R.drawable.avatar_sorpresa to "¡No me lo puedo creer!"),
+            Regex("\\b(aburrida|ponte aburrida)\\b") to
+                (R.drawable.avatar_aburrida to "Qué aburrimiento..."),
+            Regex("\\b(sonrojada|avergonzada|ponte sonrojada)\\b") to
+                (R.drawable.avatar_sonrojada to "¡Oh! Qué vergüenza..."),
+            Regex("\\b(celosa|celos|ponte celosa)\\b") to
+                (R.drawable.avatar_celosa to "¡Hmp! Yo no estoy celosa.")
+        )
+        for ((rx, pair) in map) {
+            if (rx.containsMatchIn(t)) {
+                pendingEmotion = pair.first
+                respond(pair.second)
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun showPendingEmotion() {
+        val emotion = pendingEmotion
+        pendingEmotion = 0
+        when (emotion) {
+            GESTURE_WAVE -> wave()
+            0 -> {}
+            else -> {
+                avatarView.setImageResource(emotion)
+                if (floatingEnabled) floating.update(emotion)
+                avatarView.postDelayed({
+                    if (!isTalking && pendingEmotion == 0) {
+                        avatarView.setImageResource(currentStateRes)
+                        if (currentStateRes != R.drawable.avatar_idle) {
+                            if (floatingEnabled) floating.update(currentStateRes)
+                        } else {
+                            floating.hide()
+                        }
+                    }
+                }, 2600)
+            }
+        }
+    }
+
+    private fun wave() {
+        val frames = intArrayOf(
+            R.drawable.avatar_wave1, R.drawable.avatar_wave2,
+            R.drawable.avatar_wave1, R.drawable.avatar_wave2, R.drawable.avatar_idle
+        )
+        fun frame(i: Int) {
+            if (i >= frames.size) return
+            avatarView.setImageResource(frames[i])
+            if (floatingEnabled) floating.update(frames[i])
+            avatarView.postDelayed({ frame(i + 1) }, 300)
+        }
+        frame(0)
     }
 
     private fun respond(text: String) {
         log("🤖 $text")
-        if (ttsReady) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle.EMPTY, "voz")
-            } else {
-                @Suppress("DEPRECATION")
-                tts.speak(text, TextToSpeech.QUEUE_ADD, null)
-            }
+        if (!ttsReady) {
+            avatarView.postDelayed({ showPendingEmotion() }, 1200)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle.EMPTY, "voz")
+        } else {
+            @Suppress("DEPRECATION")
+            tts.speak(text, TextToSpeech.QUEUE_ADD, null)
         }
     }
 

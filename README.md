@@ -5,7 +5,7 @@ Aplicación Android ligera que permite controlar el teléfono con la voz, pensad
 - **Idioma de comandos:** español
 - **Compatibilidad:** Android 5.0 (API 21) hasta Android 16
 - **Offline:** el reconocimiento de voz prefiere modo offline en Android 6+, y la voz sintética (respuestas) es nativa del sistema
-- **Avatar:** chica anime de cuerpo entero, estilo "chica del hielo" (pelo azul claro, abrigo largo rojo con corazón), con animaciones en las esquinas de la pantalla
+- **Avatar:** chica anime de cuerpo entero, estilo "chica del hielo", con 9 emociones, saludo con la manita y animaciones en las esquinas de la pantalla. Todo en vectores (calidad HD en cualquier resolución, sin pixelarse)
 
 ## Comandos de voz incluidos
 
@@ -61,6 +61,14 @@ La asistente es una chica anime de **cuerpo completo** (`avatar_idle / _listenin
 - **Normal:** sonrisa suave
 - **Escuchando:** boca en "o" y destello de hielo
 - **Hablando:** boca abierta mientras suena la voz sintética
+
+### Emociones y saludo
+
+La asistente tiene **9 emociones** dibujadas: feliz, risa, triste (con lagrimita), enojo (con símbolo de enfado), susto (con gota de sudor), sorpresa, aburrida, sonrojada y celosa (con mejillas hinchadas). Se muestran automáticamente:
+
+- **Saludo con la manita** al abrir la app y cuando le dices "hola"
+- **Triste** cuando no entiende un comando
+- Y puedes pedirle que cambie de humor: "ponte feliz", "ponte triste", "enojate", "asústate", "sorpréndete", "ponte aburrida", "ponte sonrojada", "ponte celosa", "hazme reír"
 
 ### Animación en las esquinas
 
