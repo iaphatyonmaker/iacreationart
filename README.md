@@ -6,6 +6,7 @@ Aplicación Android ligera que permite controlar el teléfono con la voz, pensad
 - **Compatibilidad:** Android 5.0 (API 21) hasta Android 16
 - **Offline:** el reconocimiento de voz prefiere modo offline en Android 6+, y la voz sintética (respuestas) es nativa del sistema
 - **Avatar:** chica anime de cuerpo entero, estilo "chica del hielo", con 9 emociones, saludo con la manita y animaciones en las esquinas de la pantalla. Todo en vectores (calidad HD en cualquier resolución, sin pixelarse)
+- **Verificado:** proyecto compilado con éxito (Gradle 8.7, AGP 8.5.2, Kotlin 1.9.24, SDK 34); APK probado con `aapt` y `apksigner`
 
 ## Comandos de voz incluidos
 
@@ -20,10 +21,32 @@ Aplicación Android ligera que permite controlar el teléfono con la voz, pensad
 | "silenciar", "modo silencio" | Modo vibración/silencio |
 | "llama al 600 123 456" | Marcar número |
 | "llama a María" | Abre contactos |
+| "enciende / apaga la linterna" | Linterna (Android 6+; en Android 5 usa el permiso de cámara) |
+| "busca gatos en internet" / "busca X en YouTube" | Búsqueda web o de YouTube |
+| "abre google.com" / "abre la página de X" | Abre páginas web |
+| "qué tiempo hace" | Clima de tu zona por voz (Open-Meteo, gratis y sin registro) |
 | "qué hora es" / "qué día es" | Responde hablando |
 | "batería" | Nivel de batería |
 | "ajustes" | Abre la configuración |
+| "ponte feliz / triste / enojada / asustada / sorprendida / aburrida / sonrojada / celosa", "hazme reír" | Cambia de humor |
+| "modo demo" | Muestra las 9 emociones una por una |
 | "ayuda" | Lee todos los comandos disponibles |
+
+## Descargar el APK listo para instalar
+
+El APK ya compilado y firmado está en el repositorio:
+[**apk/VozParaPapas-v1.0.apk**](apk/VozParaPapas-v1.0.apk) (~850 KB).
+
+Copia ese archivo al teléfono, ábrelo y acepta "instalar de fuentes desconocidas".
+
+## Peso del APK
+
+| Versión | Peso |
+|---|---|
+| Debug (lista para instalar, incluida en el repo) | ~850 KB |
+| Release firmada (con R8/minificación) | **~74 KB** |
+
+Para comparar: una foto de WhatsApp pesa más que esta app completa.
 
 ## Requisitos para compilar
 

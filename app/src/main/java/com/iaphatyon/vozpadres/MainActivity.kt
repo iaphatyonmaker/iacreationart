@@ -43,6 +43,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
     private var currentStateRes = R.drawable.avatar_idle
     private var pendingEmotion = 0
     private var greeted = false
+    private var demoActive = false
     private lateinit var speech: SpeechRecognizer
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
@@ -61,10 +62,12 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 isTalking = true
+                if (demoActive) return
                 runOnUiThread { setAvatar(AVATAR_TALKING) }
             }
             override fun onDone(utteranceId: String?) {
                 isTalking = false
+                if (demoActive) return
                 runOnUiThread {
                     setAvatar(AVATAR_IDLE)
                     showPendingEmotion()
@@ -73,6 +76,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
                 isTalking = false
+                if (demoActive) return
                 runOnUiThread {
                     setAvatar(AVATAR_IDLE)
                     showPendingEmotion()
@@ -147,7 +151,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         }
         avatarView = ImageView(this).apply {
             setImageResource(R.drawable.avatar_idle)
-            adjustmentViewBounds = true
+            adjustViewBounds = true
             layoutParams = LinearLayout.LayoutParams(dp(110), dp(190)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
@@ -251,6 +255,43 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         }
     }
 
+    private fun demoMode() {
+        demoActive = true
+        val demo = listOf(
+            R.drawable.avatar_feliz to "¡Estoy feliz!",
+            R.drawable.avatar_risa to "¡Jajaja!",
+            R.drawable.avatar_triste to "Ay, qué triste...",
+            R.drawable.avatar_enojo to "¡Grrr! Enojada.",
+            R.drawable.avatar_susto to "¡Ay, qué susto!",
+            R.drawable.avatar_sorpresa to "¡Sorpresa!",
+            R.drawable.avatar_aburrida to "Qué aburrimiento...",
+            R.drawable.avatar_sonrojada to "Qué vergüenza...",
+            R.drawable.avatar_celosa to "¡Hmp! Yo no estoy celosa."
+        )
+        fun step(i: Int) {
+            if (i >= demo.size) {
+                demoActive = false
+                setAvatar(AVATAR_IDLE)
+                respond("Eso es todo. ¿Viste todas mis caritas?")
+                return
+            }
+            val (res, phrase) = demo[i]
+            avatarView.setImageResource(res)
+            if (floatingEnabled) floating.update(res)
+            if (ttsReady) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    tts.speak(phrase, TextToSpeech.QUEUE_ADD, Bundle.EMPTY, "demo$i")
+                } else {
+                    @Suppress("DEPRECATION")
+                    tts.speak(phrase, TextToSpeech.QUEUE_ADD, null)
+                }
+            }
+            avatarView.postDelayed({ step(i + 1) }, 2500)
+        }
+        respond("Te enseño todas mis emociones")
+        step(0)
+    }
+
     private fun tryEmotionCommand(spokenRaw: String): Boolean {
         val t = spokenRaw.lowercase()
             .replace(Regex("[áàä]"), "a")
@@ -259,6 +300,10 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
             .replace(Regex("[óòö]"), "o")
             .replace(Regex("[úùü]"), "u")
             .trim()
+        if (Regex("\\b(modo demo|demostracion|ensename las emociones|muestra las emociones)\\b").containsMatchIn(t)) {
+            demoMode()
+            return true
+        }
         if (Regex("\\b(hola|buenas|saluda|saludame)\\b").containsMatchIn(t)) {
             pendingEmotion = GESTURE_WAVE
             respond("¡Hola! ¿En qué te ayudo?")

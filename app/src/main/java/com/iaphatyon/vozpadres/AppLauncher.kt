@@ -8,7 +8,7 @@ import android.provider.Settings
 
 object AppLauncher {
 
-    private data class AppInfo(val label: String, val normalized: String, val component: String)
+    data class AppInfo(val label: String, val normalized: String, val component: String)
 
     private var cache: List<AppInfo>? = null
 
