@@ -5,7 +5,7 @@ Aplicación Android ligera que permite controlar el teléfono con la voz, pensad
 - **Idioma de comandos:** español
 - **Compatibilidad:** Android 5.0 (API 21) hasta Android 16
 - **Offline:** el reconocimiento de voz prefiere modo offline en Android 6+, y la voz sintética (respuestas) es nativa del sistema
-- **Avatar:** chica anime dibujada 100% en vector (3 expresiones: normal, escuchando y hablando) con burbuja flotante en la esquina de la pantalla
+- **Avatar:** chica anime de cuerpo entero, estilo "chica del hielo" (pelo azul claro, abrigo largo rojo con corazón), con animaciones en las esquinas de la pantalla
 
 ## Comandos de voz incluidos
 
@@ -56,17 +56,25 @@ También por consola (una vez generado el wrapper con Android Studio o `gradle w
 
 ## El avatar
 
-La asistente es una chica anime de cuerpo entero (busto hasta la cintura: pelo largo castaño, ojos grandes con iris azul, lazo rosa, vestido rosa con cuello blanco) dibujada 100% con `VectorDrawable`, sin imágenes PNG. Cambia de expresión automáticamente:
+La asistente es una chica anime de **cuerpo completo** (`avatar_idle / _listening / _talking.xml`), dibujada 100% con `VectorDrawable` sin imágenes PNG: pelo azul claro largo, ojos azules con destello, abrigo largo rojo con corazón rosado, camisa blanca, pantalón corto azul y botas rojas con puño blanco. Cambia de expresión automáticamente:
 
 - **Normal:** sonrisa suave
-- **Escuchando:** ojos más abiertos con destello y boca en "o"
-- **Hablando:** boca abierta mientras suena la voz sintética, con un pequeño rebote animado
+- **Escuchando:** boca en "o" y destello de hielo
+- **Hablando:** boca abierta mientras suena la voz sintética
 
-### Burbuja flotante en la esquina
+### Animación en las esquinas
 
-Activa la casilla **"Aparecer sobre otras apps"** y concede el permiso de superposición (Android lo pide una sola vez). A partir de entonces, cada vez que le hables, la asistente aparecerá en la **esquina superior derecha de la pantalla sobre cualquier aplicación** mientras escucha o responde, y desaparecerá sola al terminar. La burbuja es no táctil: nunca bloquea los toques ni los botones del teléfono.
+Con la casilla **"Aparecer sobre otras apps"** activada (permiso de superposición, se concede una sola vez):
 
-Para personalizar el personaje solo hay que editar los tres XML en `app/src/main/res/drawable/` (colores, pelo, ojos, vestido...).
+1. Cuando le hablas, se **asoma por la esquina superior** de la pantalla (solo cabeza y hombros, como asomándose a mirar) sobre cualquier app.
+2. Cuando responde, **baja deslizándose desde arriba y cae de pie con un pequeño rebote** en la esquina inferior derecha.
+3. Al terminar, se desvanece sola.
+
+La burbuja es no táctil (`FLAG_NOT_TOUCHABLE`): nunca bloquea los toques del teléfono. Ocupa solo una franja estrecha del lateral derecho, nunca toda la pantalla.
+
+> Nota: el diseño está **inspirado en** el estilo de la luchadora de hielo de los juegos de lucha (Kula Diamond, SNK), pero es un personaje original. No se ha copiado el diseño exacto para evitar problemas de derechos de autor si la app se publica algún día.
+
+Para personalizar el personaje edita los tres XML en `app/src/main/res/drawable/`.
 
 ## Próximos pasos posibles
 

@@ -38,6 +38,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
     private lateinit var floating: FloatingAvatar
     private var floatingEnabled = false
     private var pendingFloating = false
+    private var isTalking = false
     private lateinit var speech: SpeechRecognizer
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
@@ -55,13 +56,16 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         tts = TextToSpeech(this, this)
         tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
+                isTalking = true
                 runOnUiThread { setAvatar(AVATAR_TALKING) }
             }
             override fun onDone(utteranceId: String?) {
+                isTalking = false
                 runOnUiThread { setAvatar(AVATAR_IDLE) }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
+                isTalking = false
                 runOnUiThread { setAvatar(AVATAR_IDLE) }
             }
         })
@@ -129,7 +133,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         avatarView = ImageView(this).apply {
             setImageResource(R.drawable.avatar_idle)
             adjustmentViewBounds = true
-            layoutParams = LinearLayout.LayoutParams(dp(120), dp(150)).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(110), dp(190)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
             }
@@ -186,10 +190,12 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         avatarView.animate().scaleX(1.12f).scaleY(1.12f).setDuration(150).withEndAction {
             avatarView.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
         }.start()
-        if (state == AVATAR_IDLE) {
-            floating.hide()
-        } else if (floatingEnabled) {
-            floating.show(res)
+        when (state) {
+            AVATAR_LISTENING -> if (floatingEnabled) floating.peek(res)
+            AVATAR_TALKING -> if (floatingEnabled) floating.descend(res)
+            else -> avatarView.postDelayed({
+                if (!isTalking) floating.hide()
+            }, 350)
         }
     }
 
