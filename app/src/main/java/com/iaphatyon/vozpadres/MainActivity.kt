@@ -15,6 +15,7 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -22,6 +23,13 @@ import java.util.Locale
 
 class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListener {
 
+    companion object {
+        private const val AVATAR_IDLE = 0
+        private const val AVATAR_LISTENING = 1
+        private const val AVATAR_TALKING = 2
+    }
+
+    private lateinit var avatarView: ImageView
     private lateinit var statusText: TextView
     private lateinit var logText: TextView
     private lateinit var micButton: Button
@@ -40,8 +48,23 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         speech = SpeechRecognizer.createSpeechRecognizer(this)
         speech.setRecognitionListener(this)
         tts = TextToSpeech(this, this)
+        tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                runOnUiThread { setAvatar(AVATAR_TALKING) }
+            }
+            override fun onDone(utteranceId: String?) {
+                runOnUiThread { setAvatar(AVATAR_IDLE) }
+            }
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                runOnUiThread { setAvatar(AVATAR_IDLE) }
+            }
+        })
 
-        micButton.setOnClickListener { startListening() }
+        micButton.setOnClickListener {
+            setAvatar(AVATAR_LISTENING)
+            startListening()
+        }
         continuousCheck.setOnCheckedChangeListener { _, checked ->
             continuous = checked
             if (checked) startListening()
@@ -85,6 +108,14 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
             gravity = Gravity.CENTER
             setTextColor(0xFF1565C0.toInt())
         }
+        avatarView = ImageView(this).apply {
+            setImageResource(R.drawable.avatar_idle)
+            adjustmentViewBounds = true
+            layoutParams = LinearLayout.LayoutParams(dp(140), dp(140)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(8)
+            }
+        }
         statusText = TextView(this).apply {
             text = "Pulsa el botón y habla"
             textSize = 20f
@@ -113,11 +144,24 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         scroll.addView(logText)
 
         root.addView(title)
+        root.addView(avatarView)
         root.addView(statusText)
         root.addView(micButton)
         root.addView(continuousCheck)
         root.addView(scroll)
         setContentView(root)
+    }
+
+    private fun setAvatar(state: Int) {
+        val res = when (state) {
+            AVATAR_LISTENING -> R.drawable.avatar_listening
+            AVATAR_TALKING -> R.drawable.avatar_talking
+            else -> R.drawable.avatar_idle
+        }
+        avatarView.setImageResource(res)
+        avatarView.animate().scaleX(1.12f).scaleY(1.12f).setDuration(150).withEndAction {
+            avatarView.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+        }.start()
     }
 
     private fun startListening() {
@@ -171,6 +215,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
     override fun onResults(results: Bundle) {
         val matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
         statusText.text = "Pulsa el botón y habla"
+        setAvatar(AVATAR_IDLE)
         if (!matches.isNullOrEmpty() && matches[0].isNotBlank()) {
             handleResult(matches[0])
         }
@@ -189,6 +234,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
             SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Falta permiso de micrófono"
             else -> "Error $error, prueba otra vez"
         }
+        setAvatar(AVATAR_IDLE)
         if (continuous) startListening()
     }
 
@@ -201,6 +247,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
 
     override fun onReadyForSpeech(params: Bundle?) {
         statusText.text = "Escuchando..."
+        setAvatar(AVATAR_LISTENING)
     }
 
     override fun onBeginningOfSpeech() {}
