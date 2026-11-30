@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#4D6BFE</color>
+    <color name="primary_dark">#3B54D4</color>
+    <color name="background">#F5F6FA</color>
+    <color name="text_primary">#1A1D29</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="ic_launcher_background">#4D6BFE</color>
+</resources>
