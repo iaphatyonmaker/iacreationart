@@ -5,7 +5,7 @@ Aplicación Android ligera que permite controlar el teléfono con la voz, pensad
 - **Idioma de comandos:** español
 - **Compatibilidad:** Android 5.0 (API 21) hasta Android 16
 - **Offline:** el reconocimiento de voz prefiere modo offline en Android 6+, y la voz sintética (respuestas) es nativa del sistema
-- **Avatar:** chica anime de cuerpo entero, estilo "chica del hielo", con 9 emociones, saludo con la manita y animaciones en las esquinas de la pantalla. Todo en vectores (calidad HD en cualquier resolución, sin pixelarse)
+- **Avatar:** chica anime de cuerpo entero estilo "chica del hielo", ilustrada con IA en calidad HD, con 9 emociones, saludo con la manita y animaciones en las esquinas de la pantalla
 - **Verificado:** proyecto compilado con éxito (Gradle 8.7, AGP 8.5.2, Kotlin 1.9.24, SDK 34); APK probado con `aapt` y `apksigner`
 
 ## Comandos de voz incluidos
@@ -35,7 +35,7 @@ Aplicación Android ligera que permite controlar el teléfono con la voz, pensad
 ## Descargar el APK listo para instalar
 
 El APK ya compilado y firmado está en el repositorio:
-[**apk/VozParaPapas-v1.0.apk**](apk/VozParaPapas-v1.0.apk) (~850 KB).
+[**apk/VozParaPapas-v1.1.apk**](apk/VozParaPapas-v1.1.apk) (~1,5 MB).
 
 Copia ese archivo al teléfono, ábrelo y acepta "instalar de fuentes desconocidas".
 
@@ -43,8 +43,8 @@ Copia ese archivo al teléfono, ábrelo y acepta "instalar de fuentes desconocid
 
 | Versión | Peso |
 |---|---|
-| Debug (lista para instalar, incluida en el repo) | ~850 KB |
-| Release firmada (con R8/minificación) | **~74 KB** |
+| Debug (lista para instalar, incluida en el repo) | ~1,5 MB |
+| Release firmada (con R8/minificación) | **~690 KB** |
 
 Para comparar: una foto de WhatsApp pesa más que esta app completa.
 
@@ -79,7 +79,7 @@ También por consola (una vez generado el wrapper con Android Studio o `gradle w
 
 ## El avatar
 
-La asistente es una chica anime de **cuerpo completo** (`avatar_idle / _listening / _talking.xml`), dibujada 100% con `VectorDrawable` sin imágenes PNG: pelo azul claro largo, ojos azules con destello, abrigo largo rojo con corazón rosado, camisa blanca, pantalón corto azul y botas rojas con puño blanco. Cambia de expresión automáticamente:
+La asistente es una chica anime de **cuerpo completo**, ilustrada con IA (generación de imágenes) en calidad HD (`app/src/main/res/drawable-nodpi/avatar_*.webp`): pelo azul claro largo, ojos azules grandes, abrigo rojo largo con pelaje blanco, camisa blanca, pantalón corto azul y botas rojas. Cambia de expresión automáticamente:
 
 - **Normal:** sonrisa suave
 - **Escuchando:** boca en "o" y destello de hielo
@@ -105,7 +105,7 @@ La burbuja es no táctil (`FLAG_NOT_TOUCHABLE`): nunca bloquea los toques del te
 
 > Nota: el diseño está **inspirado en** el estilo de la luchadora de hielo de los juegos de lucha (Kula Diamond, SNK), pero es un personaje original. No se ha copiado el diseño exacto para evitar problemas de derechos de autor si la app se publica algún día.
 
-Para personalizar el personaje edita los tres XML en `app/src/main/res/drawable/`.
+Las ilustraciones están en `app/src/main/res/drawable-nodpi/` como WebP con transparencia (14 imágenes, ~640 KB en total): nítidas en cualquier pantalla y muy ligeras.
 
 ## Próximos pasos posibles
 

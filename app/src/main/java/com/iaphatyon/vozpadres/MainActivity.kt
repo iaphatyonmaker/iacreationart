@@ -152,7 +152,7 @@ class MainActivity : Activity(), RecognitionListener, TextToSpeech.OnInitListene
         avatarView = ImageView(this).apply {
             setImageResource(R.drawable.avatar_idle)
             adjustViewBounds = true
-            layoutParams = LinearLayout.LayoutParams(dp(110), dp(190)).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(120), dp(200)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
             }

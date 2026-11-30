@@ -36,8 +36,8 @@ class FloatingAvatar(private val activity: Activity) {
         val wm = activity.getSystemService(Activity.WINDOW_SERVICE) as? WindowManager ?: return null
         val density = activity.resources.displayMetrics.density
         val screenH = activity.resources.displayMetrics.heightPixels
-        val w = (130 * density).toInt()
-        val h = (230 * density).toInt()
+        val w = (150 * density).toInt()
+        val h = (260 * density).toInt()
         avatarHeight = h
 
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
