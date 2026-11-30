@@ -5,7 +5,7 @@ Aplicación Android ligera que permite controlar el teléfono con la voz, pensad
 - **Idioma de comandos:** español
 - **Compatibilidad:** Android 5.0 (API 21) hasta Android 16
 - **Offline:** el reconocimiento de voz prefiere modo offline en Android 6+, y la voz sintética (respuestas) es nativa del sistema
-- **Avatar:** chica anime de cuerpo entero estilo "chica del hielo", ilustrada con IA en calidad HD, con 9 emociones, saludo con la manita y animaciones en las esquinas de la pantalla
+- **Avatar:** chica 3D de cuerpo entero (pelo azul cian, vestido rojo brillante), creada a partir de la imagen de referencia del usuario, con 9 emociones, saludo con la manita y animaciones en las esquinas de la pantalla
 - **Verificado:** proyecto compilado con éxito (Gradle 8.7, AGP 8.5.2, Kotlin 1.9.24, SDK 34); APK probado con `aapt` y `apksigner`
 
 ## Comandos de voz incluidos
@@ -35,7 +35,7 @@ Aplicación Android ligera que permite controlar el teléfono con la voz, pensad
 ## Descargar el APK listo para instalar
 
 El APK ya compilado y firmado está en el repositorio:
-[**apk/VozParaPapas-v1.1.apk**](apk/VozParaPapas-v1.1.apk) (~1,5 MB).
+[**apk/VozParaPapas-v1.2.apk**](apk/VozParaPapas-v1.2.apk) (~1,5 MB).
 
 Copia ese archivo al teléfono, ábrelo y acepta "instalar de fuentes desconocidas".
 
@@ -79,15 +79,15 @@ También por consola (una vez generado el wrapper con Android Studio o `gradle w
 
 ## El avatar
 
-La asistente es una chica anime de **cuerpo completo**, ilustrada con IA (generación de imágenes) en calidad HD (`app/src/main/res/drawable-nodpi/avatar_*.webp`): pelo azul claro largo, ojos azules grandes, abrigo rojo largo con pelaje blanco, camisa blanca, pantalón corto azul y botas rojas. Cambia de expresión automáticamente:
+La asistente es una chica de **cuerpo completo**, creada a partir de la **imagen de referencia** subida por el usuario (issue "demostración") y replicada con IA en calidad HD (`app/src/main/res/drawable-nodpi/avatar_*.webp`): pelo azul cian largo y liso con flequillo, ojos marrones, vestido rojo corto brillante. Cambia de expresión automáticamente:
 
-- **Normal:** sonrisa suave
-- **Escuchando:** boca en "o" y destello de hielo
-- **Hablando:** boca abierta mientras suena la voz sintética
+- **Normal:** sonrisa suave, de pie
+- **Escuchando:** mano en la oreja, atenta
+- **Hablando:** boca abierta y gesto con la mano mientras suena la voz sintética
 
 ### Emociones y saludo
 
-La asistente tiene **9 emociones** dibujadas: feliz, risa, triste (con lagrimita), enojo (con símbolo de enfado), susto (con gota de sudor), sorpresa, aburrida, sonrojada y celosa (con mejillas hinchadas). Se muestran automáticamente:
+La asistente tiene **9 emociones** dibujadas: feliz (puños arriba), risa, triste, enojo, susto, sorpresa, aburrida, sonrojada y celosa (brazos cruzados). Se muestran automáticamente:
 
 - **Saludo con la manita** al abrir la app y cuando le dices "hola"
 - **Triste** cuando no entiende un comando
@@ -103,9 +103,7 @@ Con la casilla **"Aparecer sobre otras apps"** activada (permiso de superposici�
 
 La burbuja es no táctil (`FLAG_NOT_TOUCHABLE`): nunca bloquea los toques del teléfono. Ocupa solo una franja estrecha del lateral derecho, nunca toda la pantalla.
 
-> Nota: el diseño está **inspirado en** el estilo de la luchadora de hielo de los juegos de lucha (Kula Diamond, SNK), pero es un personaje original. No se ha copiado el diseño exacto para evitar problemas de derechos de autor si la app se publica algún día.
-
-Las ilustraciones están en `app/src/main/res/drawable-nodpi/` como WebP con transparencia (14 imágenes, ~640 KB en total): nítidas en cualquier pantalla y muy ligeras.
+Las ilustraciones están en `app/src/main/res/drawable-nodpi/` como WebP con transparencia (14 imágenes, ~360 KB en total): nítidas en cualquier pantalla y muy ligeras. El personaje se basa en la imagen de referencia del usuario, replicada con edición de imágenes por IA para que todas las poses sean consistentes.
 
 ## Próximos pasos posibles
 
